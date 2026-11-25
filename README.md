@@ -63,9 +63,9 @@ Para rodar o projeto localmente na sua máquina, siga os passos abaixo:
 1. **Clone o repositório**
    Abra o terminal e execute o comando:
    ```bash
-   git clone https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO.git
+   git clone (https://github.com/DouglasCJ/lembrete-lancamentos).git
    ```
-   *(Lembre-se de substituir o link pelo caminho correto do seu repositório)*
+  
 
 2. **Acesse a pasta do projeto**
    ```bash
