@@ -1,321 +1,789 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <!--
+        ---------------------------------------------------------------------
+        CABEÇALHO E ESTILOS
+        ---------------------------------------------------------------------
+    -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Histórico de Datas de Corte</title>
-    
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --accent-color: #3498db;
-            --success-color: #27ae60;
-            --bg-body: #f1f4f8;
+            --primary-color: #19363e;
+            --primary-soft: #e7f5f1;
+            --accent-color: #56cdb0;
+            --success-color: #27a982;
+            --success-soft: #e6f7f1;
+            --bg-body: #f0f5f5;
+            --card-bg: #ffffff;
+            --text-primary: #24343a;
+            --text-muted: #687b80;
+            --border-soft: #dce8e6;
+            --shadow-soft: 0 15px 35px rgba(25, 54, 62, 0.08);
         }
 
-        body { 
-            background-color: var(--bg-body); 
-            font-family: 'Inter', sans-serif; 
-            color: #333;
+        * {
+            box-sizing: border-box;
         }
 
-        .navbar { 
-            background-color: var(--primary-color); 
-            padding: 1rem 0;
-            border-bottom: 4px solid var(--accent-color);
+        body {
+            background: linear-gradient(180deg, #f7faf9 0%, var(--bg-body) 100%);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(120deg, #142b33 0%, #18353d 55%, #1d4145 100%);
+            padding: 1.1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 12px 30px rgba(15, 39, 45, 0.2);
+            position: relative;
+        }
+
+        .navbar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 3px;
+            background: linear-gradient(90deg, #56cdb0 0%, #83dfc5 55%, #a5e8ce 100%);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand p {
+            margin: 0;
+            font-size: clamp(1rem, 2vw, 1.38rem);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #f3f8ff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
         .main-card {
-            border: none;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            background: #fff;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(223, 234, 245, 0.8);
+            border-radius: 22px;
+            box-shadow: 0 22px 45px rgba(15, 35, 54, 0.07);
             margin-bottom: 2rem;
+            padding: clamp(1.25rem, 3vw, 2.5rem);
+            backdrop-filter: blur(2px);
         }
 
         .section-title {
-            font-weight: 700;
+            position: relative;
+            font-weight: 800;
             color: var(--primary-color);
-            border-left: 5px solid var(--accent-color);
-            padding-left: 15px;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.2rem;
+            bottom: 0.2rem;
+            width: 5px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--accent-color) 0%, #a2ead7 100%);
+        }
+
+        .lead-text {
+            color: var(--text-muted);
+            font-size: 0.97rem;
             margin-bottom: 1.5rem;
         }
 
-        .form-select-lg, .form-control-lg {
-            border-radius: 10px;
-            border: 2px solid #e0e6ed;
+        .form-control-lg,
+        .btn-download,
+        .input-group {
+            transition: all 0.2s ease;
+        }
+
+        .form-control-lg {
+            border-radius: 14px;
+            border: 1.5px solid var(--border-soft);
             font-size: 1rem;
-            padding: 12px;
-            transition: all 0.3s;
+            padding: 0.9rem 1rem;
+            background: #fff;
+            color: var(--text-primary);
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+        }
+
+        .form-control-lg:focus {
+            border-color: rgba(54, 174, 145, 0.75);
+            box-shadow: 0 0 0 0.25rem rgba(54, 174, 145, 0.12);
+            outline: none;
         }
 
         .btn-download {
-            background-color: var(--success-color);
+            background: linear-gradient(135deg, var(--success-color) 0%, #24b27d 100%);
             border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-            color: white;
+            border-radius: 14px;
+            padding: 0.9rem 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 10px 18px rgba(30, 166, 106, 0.25);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* CONFIGURAÇÃO DO SCROLL INTERNO */
+        .btn-download::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.18) 30%, transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .btn-download:hover::before {
+            transform: translateX(100%);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 22px rgba(30, 166, 106, 0.32);
+        }
+
         .table-responsive {
-            max-height: 450px; 
-            overflow-y: auto;  
-            display: block;    
-            border: 1px solid #eef2f7;
-            border-radius: 12px;
+            max-height: 450px;
+            overflow-y: auto;
+            display: block;
+            border: 1px solid rgba(203, 216, 232, 0.9);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
         }
 
-        /* CABEÇALHO FIXO (STICKY) */
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
         .table thead th {
             position: sticky;
             top: 0;
-            background-color: #f8fafc !important; 
+            background: linear-gradient(120deg, #19363e, #21454a) !important;
             z-index: 10;
-            box-shadow: inset 0 -2px 0 #eef2f7; 
-            font-size: 0.75rem;
+            box-shadow: inset 0 -2px 0 #56cdb0;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #64748b;
-            padding: 15px;
+            letter-spacing: 0.08em;
+            color: #f3fbf8;
+            padding: 0.78rem 0.9rem;
         }
 
         .table tbody td {
-            padding: 15px;
+            padding: 0.72rem 0.9rem;
             vertical-align: middle;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid #e5eeeb;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background: linear-gradient(90deg, #edf7f3 0%, #ffffff 100%);
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f5f9f7;
         }
 
         .badge-comp {
-            background-color: #e1f0ff;
-            color: #0061f2;
-            font-weight: 600;
-            padding: 5px 10px;
-            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+            background: #e7f5f1;
+            color: #246c5b;
+            font-weight: 700;
+            padding: 0.42rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            letter-spacing: 0.02em;
         }
 
         .search-bar {
-            border-radius: 8px;
-            border: 1px solid #e0e6ed;
+            max-width: 360px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-soft);
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(31, 58, 95, 0.03);
         }
 
-        @media (max-width: 768px) {
-            .navbar-brand { font-size: 1.1rem; }
-            .section-title { font-size: 1.2rem; }
-        }   
+        .search-bar:focus-within {
+            border-color: rgba(54, 174, 145, 0.8);
+            box-shadow: 0 0 0 0.25rem rgba(54, 174, 145, 0.12);
+        }
+
+        .search-bar .input-group-text {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding-left: 0.9rem;
+        }
+
+        .search-bar .form-control {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+            padding: 0.8rem 0.9rem 0.8rem 0.2rem;
+            font-size: 0.95rem;
+        }
+
+        .search-bar .form-control:focus {
+            box-shadow: none;
+        }
+
+        #placeholder-vazio {
+            background: linear-gradient(180deg, #f8fbf9 0%, #eef7f3 100%);
+            border: 1px dashed #c7e4da;
+            border-radius: 18px;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        #placeholder-vazio i {
+            color: #a7d6c6;
+            margin-bottom: 1rem;
+        }
+
+        #placeholder-vazio p {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 991.98px) {
+            .main-card {
+                padding: 1.5rem;
+            }
+
+            .search-bar {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .navbar {
+                padding: 0.9rem 0;
+            }
+
+            .navbar-brand p {
+                font-size: 1.05rem;
+            }
+
+            .section-title {
+                font-size: 1.3rem;
+            }
+
+            .main-card {
+                border-radius: 16px;
+                padding: 1.2rem;
+            }
+
+            .d-flex.flex-column.flex-md-row {
+                align-items: stretch !important;
+            }
+
+            .btn-download {
+                width: 100%;
+            }
+
+            .navbar-brand p {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .container {
+                padding-left: 0.8rem;
+                padding-right: 0.8rem;
+            }
+
+            .navbar .container {
+                gap: 0.7rem;
+                align-items: center;
+            }
+
+            .navbar-brand {
+                width: 100%;
+            }
+
+            .table-responsive {
+                max-height: 360px;
+            }
+
+            .table tbody td {
+                font-size: 0.85rem;
+                padding: 0.8rem 0.7rem;
+            }
+        }
+
+        /* Refinamentos de leitura e adaptação para telas menores */
+        body {
+            background:
+                radial-gradient(ellipse at 85% 0%, rgba(104, 190, 164, 0.14), transparent 32rem),
+                linear-gradient(180deg, #f7faf9 0%, var(--bg-body) 100%);
+        }
+
+        .navbar {
+            padding: 0.95rem 0;
+        }
+
+        .navbar-brand {
+            min-width: 0;
+            gap: 0.75rem;
+        }
+
+        .navbar-brand i {
+            color: #69d7bb;
+            font-size: 1.15rem;
+        }
+
+        .today-badge {
+            flex: 0 0 auto;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.9rem;
+            padding: 0.5rem 0.85rem;
+        }
+
+        .main-card {
+            border-color: rgba(211, 228, 224, 0.95);
+            box-shadow: 0 24px 60px rgba(25, 54, 62, 0.09);
+        }
+
+        .section-kicker {
+            color: #328d79;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.55rem;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+        }
+
+        .lead-text {
+            max-width: 44rem;
+            line-height: 1.65;
+        }
+
+        .form-label {
+            color: #475569 !important;
+            margin-bottom: 0.55rem;
+        }
+
+        .btn-download:focus-visible,
+        .form-control-lg:focus-visible,
+        .search-bar:focus-within {
+            outline: 3px solid rgba(54, 174, 145, 0.28);
+            outline-offset: 2px;
+        }
+
+        .table-responsive {
+            overscroll-behavior: contain;
+            border-color: #d8e5e2;
+            border-radius: 15px;
+            scrollbar-color: #9abbb2 #f1f6f4;
+            scrollbar-width: thin;
+        }
+
+        .table {
+            min-width: 650px;
+            --bs-table-hover-bg: #edf7f3;
+        }
+
+        .table thead th {
+            white-space: nowrap;
+            padding: 0.78rem 0.9rem;
+            background: linear-gradient(120deg, #19363e, #21454a) !important;
+            box-shadow: inset 0 -2px 0 #56cdb0;
+            color: #f3fbf8;
+            font-size: 0.68rem;
+            letter-spacing: 0.09em;
+        }
+
+        .table tbody td {
+            padding: 0.72rem 0.9rem;
+            font-size: 0.88rem;
+            border-bottom-color: #e5eeeb;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f5f9f7;
+        }
+
+        .table tbody tr:hover,
+        .table tbody tr:nth-child(even):hover {
+            background: #edf7f3;
+        }
+
+        .badge-comp {
+            background: #e7f5f1;
+            color: #246c5b;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        @media (max-width: 767.98px) {
+            .navbar {
+                margin-bottom: 2rem !important;
+            }
+
+            .main-card {
+                padding: clamp(1.1rem, 5vw, 1.5rem);
+            }
+
+            .lead-text {
+                font-size: 0.92rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .navbar .container {
+                gap: 0.8rem;
+            }
+
+            .navbar-brand {
+                width: auto;
+                gap: 0.5rem;
+            }
+
+            .navbar-brand p {
+                font-size: 0.9rem;
+            }
+
+            .navbar-brand i {
+                font-size: 1rem;
+            }
+
+            .today-badge {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.82rem;
+            }
+
+            .today-badge small {
+                font-size: 0.65rem;
+            }
+
+            .table-responsive {
+                max-height: 55vh;
+                border-radius: 14px;
+            }
+
+            .table thead th {
+                padding: 0.72rem 0.7rem;
+            }
+
+            .table tbody td {
+                padding: 0.68rem 0.7rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
     </style>
 </head>
-<body> 
-<nav class="navbar navbar-dark mb-5">
-    <div class="container d-flex justify-content-between align-items-center">
-        <a class="navbar-brand fw-bold" href="#">
-            <p class="mb-0">Consulta de Datas de Corte</p>
-        </a>
-        <div class="text-white text-end">
-            <small class="d-block opacity-75">Data de Hoje</small>
-            <strong><span id="dataAtual"></span></strong>
+<body>
+    <!--
+        ---------------------------------------------------------------------
+        TOPO DA PÁGINA
+        ---------------------------------------------------------------------
+    -->
+    <nav class="navbar navbar-dark mb-5">
+        <div class="container d-flex justify-content-between align-items-center gap-3">
+            <a class="navbar-brand fw-bold" href="#" aria-label="Consulta de Datas de Corte">
+                <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                <p class="mb-0">Consulta de Datas de Corte</p>
+            </a>
+            <div class="today-badge text-white text-end">
+                <small class="d-block opacity-75">Data de Hoje</small>
+                <strong><span id="dataAtual">--/--/----</span></strong>
+            </div>
         </div>
-    </div>
-</nav>
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-xl-10">
-            
-            <div class="main-card p-4 p-md-5">
-                <h3 class="section-title">Histórico de Datas de Corte</h3>
-                <p class="text-muted mb-4">Selecione uma competência para visualizar os dados e realizar a exportação em Excel.</p>
+    </nav>
 
-                <div class="row g-3 align-items-end mb-5">
-                    <div class="col-md-7">
-                        <label class="form-label small fw-bold text-secondary">Competência de Referência</label>
-                        <input type="month" id="select-historico-comp" class="form-control form-control-lg" onchange="carregarDadosVisualizacao()">
-                    </div>
-                    <div class="col-md-5">
-                        <button class="btn btn-download w-100 shadow-sm" onclick="exportarHistoricoCortes()">
-                            <i class="fas fa-file-excel me-2"></i> Baixar Relatório Completo
-                        </button>
-                    </div>
-                </div>
+    <!--
+        ---------------------------------------------------------------------
+        CONTAINER PRINCIPAL
+        ---------------------------------------------------------------------
+    -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="main-card">
+                    <p class="section-kicker">Consulta histórico</p>
+                    <h3 class="section-title">Histórico de Datas de Corte</h3>
+                    <p class="lead-text">Selecione uma competência para visualizar os dados e realizar a exportação em Excel.</p>
 
-                <div id="wrapper-tabela" style="display: none;">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
-                        <h6 class="fw-bold mb-0"><i class="fas fa-list me-2"></i>Prévia dos Dados</h6>
-                        
-                        <div class="input-group search-bar" style="max-width: 350px;">
-                            <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
-                            <input type="text" id="input-pesquisa" class="form-control border-0 shadow-none ps-0" placeholder="Buscar convênio..." onkeyup="filtrarTabela()">
+                    <!-- Seleção de competência e botão de exportação -->
+                    <div class="row g-3 align-items-end mb-5">
+                        <div class="col-md-7">
+                            <label for="select-historico-comp" class="form-label small fw-bold text-secondary">Competência de Referência</label>
+                            <input type="month" id="select-historico-comp" class="form-control form-control-lg">
+                        </div>
+                        <div class="col-md-5">
+                            <button id="btnExportarHistorico" class="btn btn-download w-100 shadow-sm" type="button">
+                                <i class="fas fa-file-excel me-2"></i> Baixar Relatório Completo
+                            </button>
                         </div>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0" id="tabelaDados">
-                            <thead>
-                                <tr>
-                                    <th>Convênio</th>
-                                    <th class="text-center">Lançamento</th>
-                                    <th class="text-center">Data de Corte</th>
-                                    <th class="text-center">Competência</th>
-                                </tr>
-                            </thead>
-                            <tbody id="corpo-tabela">
-                            </tbody>
-                        </table>
+                    <!-- Área da tabela e do filtro de pesquisa -->
+                    <div id="wrapper-tabela" style="display: none;">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
+                            <h6 class="fw-bold mb-0"><i class="fas fa-list me-2"></i>Prévia dos Dados</h6>
+
+                            <div class="input-group search-bar" style="max-width: 350px;">
+                                <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="input-pesquisa" class="form-control border-0 shadow-none ps-0" placeholder="Buscar convênio..." aria-label="Buscar convênio">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelaDados" aria-label="Histórico de datas de corte">
+                                <thead>
+                                    <tr>
+                                        <th>Convênio</th>
+                                        <th class="text-center">Lançamento</th>
+                                        <th class="text-center">Data de Corte</th>
+                                        <th class="text-center">Competência</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="corpo-tabela"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Estado vazio antes da seleção -->
+                    <div id="placeholder-vazio" class="text-center py-5">
+                        <i class="fas fa-search fa-3x mb-3"></i>
+                        <p>Aguardando seleção de competência para exibir resultados.</p>
                     </div>
                 </div>
-
-                <div id="placeholder-vazio" class="text-center py-5">
-                    <i class="fas fa-search fa-3x text-light mb-3"></i>
-                    <p class="text-muted">Aguardando seleção de competência para exibir resultados.</p>
-                </div>
-
             </div>
         </div>
     </div>
-</div>
 
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!--
+        ---------------------------------------------------------------------
+        BIBLIOTECAS E LÓGICA DE CONSULTA
+        ---------------------------------------------------------------------
+    -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
-    const _URL = 'https://yqfswykeybzaaysoygjd.supabase.co'; 
-    const _KEY = 'sb_publishable_d8gxS1nSdVtwxHgcmmxT1g_Jarm23Nj';
-    const supabaseClient = supabase.createClient(_URL, _KEY);
+    <script>
+        const _URL = 'https://yqfswykeybzaaysoygjd.supabase.co';
+        const _KEY = 'sb_publishable_d8gxS1nSdVtwxHgcmmxT1g_Jarm23Nj';
+        const supabaseClient = supabase.createClient(_URL, _KEY);
 
-    let dadosCache = [];
+        const elementos = {
+            dataAtual: document.getElementById('dataAtual'),
+            selectCompetencia: document.getElementById('select-historico-comp'),
+            inputPesquisa: document.getElementById('input-pesquisa'),
+            btnExportar: document.getElementById('btnExportarHistorico'),
+            tabelaWrapper: document.getElementById('wrapper-tabela'),
+            placeholder: document.getElementById('placeholder-vazio'),
+            corpoTabela: document.getElementById('corpo-tabela')
+        };
 
-    async function carregarCompetenciasHistorico() {
-        return;
-    }
+        let dadosCache = [];
 
-    function configurarRealtime() {
-        supabaseClient
-            .channel('realtime_historico')
-            .on(
-                'postgres_changes',
-                { event: '*', schema: 'public', table: 'historico_datas_corte' },
-                () => {
-                    const comp = document.getElementById('select-historico-comp').value;
-                    if (comp) carregarDadosVisualizacao();
-                }
-            )
-            .subscribe();
-
-        setInterval(() => {
-            const comp = document.getElementById('select-historico-comp').value;
-            if (comp) carregarDadosVisualizacao();
-        }, 30000);
-    }
-
-    // Função separada para renderizar o HTML da tabela
-    function renderizarTabela(dados) {
-        if (!dados || dados.length === 0) {
-            $('#corpo-tabela').html('<tr><td colspan="4" class="text-center text-danger py-4">Nenhum registro encontrado.</td></tr>');
-            return;
+        // ---------------------------------------------------------------------
+        // FUNÇÕES AUXILIARES
+        // ---------------------------------------------------------------------
+        function formatarDataBR(valor) {
+            if (!valor) return '-';
+            return valor.split('-').reverse().join('/');
         }
 
-        const html = dados.map(item => {
-            const dLanc = item.data_lancamento ? item.data_lancamento.split('-').reverse().join('/') : '-';
-            const dCorte = item.data_corte ? item.data_corte.split('-').reverse().join('/') : '-';
-            return `
+        function exibirEstadoVazio() {
+            elementos.tabelaWrapper.style.display = 'none';
+            elementos.placeholder.style.display = 'block';
+        }
+
+        function exibirTabela() {
+            elementos.placeholder.style.display = 'none';
+            elementos.tabelaWrapper.style.display = 'block';
+        }
+
+        function renderizarTabela(dados) {
+            if (!dados || dados.length === 0) {
+                elementos.corpoTabela.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Nenhum registro encontrado.</td></tr>';
+                return;
+            }
+
+            const html = dados.map(item => `
                 <tr>
                     <td><strong class="text-uppercase">${item.convenio}</strong></td>
-                    <td class="text-center text-secondary">${dLanc}</td>
-                    <td class="text-center fw-bold text-danger">${dCorte}</td>
+                    <td class="text-center text-secondary">${formatarDataBR(item.data_lancamento)}</td>
+                    <td class="text-center fw-bold text-danger">${formatarDataBR(item.data_corte)}</td>
                     <td class="text-center"><span class="badge-comp">${item.competencia}</span></td>
                 </tr>
-            `;
-        }).join('');
+            `).join('');
 
-        $('#corpo-tabela').html(html);
-    }
-
-    // Função acionada quando o usuário digita na barra de pesquisa
-    function filtrarTabela() {
-        const termoBusca = document.getElementById('input-pesquisa').value.toLowerCase().trim();
-        
-        if (!termoBusca) {
-            renderizarTabela(dadosCache); // Se estiver vazio, mostra tudo
-            return;
+            elementos.corpoTabela.innerHTML = html;
         }
 
-        // Filtra os dados pelo nome do convênio
-        const dadosFiltrados = dadosCache.filter(item => 
-            item.convenio.toLowerCase().includes(termoBusca)
-        );
+        function filtrarTabela() {
+            const termoBusca = elementos.inputPesquisa.value.trim().toLowerCase();
 
-        renderizarTabela(dadosFiltrados);
-    }
+            if (!termoBusca) {
+                renderizarTabela(dadosCache);
+                return;
+            }
 
-    async function carregarDadosVisualizacao() {
-        const valorInput = document.getElementById('select-historico-comp').value;
-        
-        if (!valorInput) {
-            $('#wrapper-tabela').hide();
-            $('#placeholder-vazio').show();
-            return;
+            const dadosFiltrados = dadosCache.filter(item =>
+                item.convenio.toLowerCase().includes(termoBusca)
+            );
+
+            renderizarTabela(dadosFiltrados);
         }
 
-        // Limpa o campo de pesquisa ao trocar de mês
-        document.getElementById('input-pesquisa').value = "";
+        // ---------------------------------------------------------------------
+        // CONSULTA DO HISTÓRICO
+        // ---------------------------------------------------------------------
+        async function carregarDadosVisualizacao() {
+            const valorInput = elementos.selectCompetencia.value;
 
-        const [ano, mes] = valorInput.split('-');
-        const comp = `${mes}/${ano}`;
+            if (!valorInput) {
+                dadosCache = [];
+                renderizarTabela([]);
+                exibirEstadoVazio();
+                return;
+            }
 
-        $('#placeholder-vazio').hide();
-        $('#wrapper-tabela').show();
+            elementos.inputPesquisa.value = '';
 
-        const { data, error } = await supabaseClient
-            .from('historico_datas_corte')
-            .select('*')
-            .eq('competencia', comp)
-            .order('convenio', { ascending: true });
+            const [ano, mes] = valorInput.split('-');
+            const competencia = `${mes}/${ano}`;
 
-        if (error || !data.length) {
-            dadosCache = [];
-            renderizarTabela([]);
-            return;
+            exibirTabela();
+
+            const { data, error } = await supabaseClient
+                .from('historico_datas_corte')
+                .select('*')
+                .eq('competencia', competencia)
+                .order('convenio', { ascending: true });
+
+            if (error || !data || data.length === 0) {
+                dadosCache = [];
+                renderizarTabela([]);
+                return;
+            }
+
+            dadosCache = data;
+            renderizarTabela(dadosCache);
         }
 
-        dadosCache = data;
-        renderizarTabela(dadosCache);
-    }
+        function exportarHistoricoCortes() {
+            const valorInput = elementos.selectCompetencia.value;
 
-    function exportarHistoricoCortes() {
-        const valorInput = document.getElementById('select-historico-comp').value;
-        
-        if (!valorInput || dadosCache.length === 0) {
-            return Swal.fire("Aviso", "Selecione uma competência com dados disponíveis.", "warning");
+            if (!valorInput || dadosCache.length === 0) {
+                return Swal.fire('Aviso', 'Selecione uma competência com dados disponíveis.', 'warning');
+            }
+
+            const [ano, mes] = valorInput.split('-');
+            const compNomeArquivo = `${mes}-${ano}`;
+
+            const dadosExcel = dadosCache.map(item => ({
+                'Convênio': item.convenio.toUpperCase(),
+                'Data de Lançamento': formatarDataBR(item.data_lancamento),
+                'Data de Corte': formatarDataBR(item.data_corte),
+                'Competência': item.competencia
+            }));
+
+            const planilha = XLSX.utils.json_to_sheet(dadosExcel);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, planilha, 'Histórico');
+            XLSX.writeFile(workbook, `Datas de corte competência ${compNomeArquivo}.xlsx`);
         }
 
-        const [ano, mes] = valorInput.split('-');
-        const compNomeArquivo = `${mes}-${ano}`;
+        // ---------------------------------------------------------------------
+        // MONITORAMENTO E INICIALIZAÇÃO
+        // ---------------------------------------------------------------------
+        function configurarRealtime() {
+            supabaseClient
+                .channel('realtime_historico')
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'historico_datas_corte' },
+                    () => {
+                        if (elementos.selectCompetencia.value) {
+                            carregarDadosVisualizacao();
+                        }
+                    }
+                )
+                .subscribe();
 
-        const dadosExcel = dadosCache.map(item => ({
-            "Convênio": item.convenio.toUpperCase(),
-            "Data de Lançamento": item.data_lancamento ? item.data_lancamento.split('-').reverse().join('/') : "",
-            "Data de Corte": item.data_corte ? item.data_corte.split('-').reverse().join('/') : "",
-            "Competência": item.competencia
-        }));
+            setInterval(() => {
+                if (elementos.selectCompetencia.value) {
+                    carregarDadosVisualizacao();
+                }
+            }, 30000);
+        }
 
-        const ws = XLSX.utils.json_to_sheet(dadosExcel);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Histórico");
-        XLSX.writeFile(wb, `Datas de corte competência ${compNomeArquivo}.xlsx`);
-    }
+        function inicializarEventos() {
+            elementos.selectCompetencia.addEventListener('change', carregarDadosVisualizacao);
+            elementos.inputPesquisa.addEventListener('input', filtrarTabela);
+            elementos.btnExportar.addEventListener('click', exportarHistoricoCortes);
+        }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('dataAtual').textContent = new Date().toLocaleDateString('pt-BR');
-        configurarRealtime();
-    });
-</script>
+        function inicializarPagina() {
+            const hoje = new Date();
+            const mesAtual = hoje.toISOString().slice(0, 7);
 
+            elementos.dataAtual.textContent = hoje.toLocaleDateString('pt-BR');
+            elementos.selectCompetencia.value = mesAtual;
+
+            inicializarEventos();
+            configurarRealtime();
+            carregarDadosVisualizacao();
+        }
+
+        document.addEventListener('DOMContentLoaded', inicializarPagina);
+    </script>
 </body>
 </html>
