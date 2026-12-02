@@ -13,11 +13,11 @@ let kanbanFiltrarSemResponsavel = false;
 
 function atualizarDataAtual() {
     const elementoData = document.getElementById('dataAtual');
-    
+
     if (elementoData) {
         elementoData.textContent = new Date().toLocaleDateString('pt-BR');
     }
-    
+
 }
 
 function mostrarMensagem(titulo, texto, tipo = 'info') {
@@ -337,8 +337,8 @@ function criarResumoImportacao(linhasValidas, linhasIgnoradas) {
             <p class="mb-3">
                 <strong>${linhasIgnoradas.length}</strong> linha(s) ignoradas:
                 ${linhasIgnoradas.length
-                    ? 'os registros abaixo foram descartados por falta de dados obrigatórios.'
-                    : 'nenhuma linha foi descartada.'}
+            ? 'os registros abaixo foram descartados por falta de dados obrigatórios.'
+            : 'nenhuma linha foi descartada.'}
             </p>
 
             ${linhasIgnoradas.length ? `
@@ -539,7 +539,7 @@ function renderizarQuadroKanban() {
     const pendentes = dados.filter(item => item.status === 'Pendente');
     const concluidos = dados.filter(item => item.status === 'Concluído');
     const colunas = [
-        { titulo: 'Total de lançamentos', classe: 'total', registros: dados },
+        { titulo: 'Total de Convênios', classe: 'total', registros: dados },
         { titulo: 'Pendentes', classe: 'pending', registros: pendentes },
         { titulo: 'Concluídos', classe: 'completed', registros: concluidos }
     ];
