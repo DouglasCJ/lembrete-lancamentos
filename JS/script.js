@@ -539,7 +539,7 @@ function renderizarQuadroKanban() {
     const pendentes = dados.filter(item => item.status === 'Pendente');
     const concluidos = dados.filter(item => item.status === 'Concluído');
     const colunas = [
-        { titulo: 'Total de lançamentos', classe: 'total', registros: dados },
+        { titulo: 'Total de convênios', classe: 'total', registros: dados },
         { titulo: 'Pendentes', classe: 'pending', registros: pendentes },
         { titulo: 'Concluídos', classe: 'completed', registros: concluidos }
     ];
