@@ -12,11 +12,10 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="CSS/Styles.css">
-    <link rel="stylesheet" href="CSS/Kanban.css">
 </head>
-<body class="status-cards-test">
+<body>
 
-    <!-- Navbar -->
+    <!-- Navbar --> 
     <nav class="navbar navbar-dark mb-4 shadow-sm">
         <div class="container-fluid px-4 d-flex justify-content-between align-items-center gap-3">
             <span class="navbar-brand fw-bold m-0"><i class="fas fa-rocket me-2"></i> Lembrete de Lançamento</span>
@@ -30,12 +29,12 @@
     <!-- Conteúdo principal -->
     <div class="container-fluid px-4">
         <!-- Cards de resumo do total de lançamentos, pendentes e concluídos -->
-        <div class="row mb-4 status-cards-row">
+        <div class="row mb-4">
             <div class="col-12 col-sm-4">
                 <div class="card card-resumo card-resumo-total shadow-sm">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="opacity-75 mb-1">Total de Convênios</h6>
+                            <h6 class="opacity-75 mb-1">Total de Lançamentos</h6>
                             <h2 id="countTotal" class="mb-0 fw-bold">0</h2>
                         </div>
                         <i class="fas fa-list-ul fa-2x opacity-25"></i>
@@ -47,18 +46,19 @@
                 <div class="card card-resumo card-resumo-pendente shadow-sm">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="opacity-75 mb-1">Pendentes</h6>
+                            <h6 class="opacity-75 mb-1">Aguardando (Pendentes)</h6>
                             <h2 id="countPendente" class="mb-0 fw-bold">0</h2>
                         </div>
                         <i class="fas fa-clock fa-2x opacity-25"></i>
                     </div>
                 </div>
             </div>
+
             <div class="col-12 col-sm-4">
                 <div class="card card-resumo card-resumo-concluido shadow-sm">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="opacity-75 mb-1">Concluídos</h6>
+                            <h6 class="opacity-75 mb-1">Concluídos com Sucesso</h6>
                             <h2 id="countConcluido" class="mb-0 fw-bold">0</h2>
                         </div>
                         <i class="fas fa-check-double fa-2x opacity-25"></i>
@@ -67,74 +67,25 @@
             </div>
         </div>
 
-        <header class="kanban-dashboard">
-            <div class="kanban-dashboard-main">
-                <div class="kanban-dashboard-left">
-                    <section class="kanban-upload-card" aria-label="Nova importação">
-                        <h2><i class="fas fa-file-excel me-1"></i>Nova Importação</h2>
-                        <input type="file" id="inputExcel" class="form-control form-control-sm" accept=".xlsx, .xls">
-                        <div class="kanban-upload-actions">
-                            <button class="btn btn-sm fw-bold kanban-import-action" onclick="processarExcel()">Visualizar e Adicionar</button>
-                            <button class="btn btn-sm fw-bold kanban-sync-action" id="btnSalvar" style="display:none;" onclick="enviarParaSupabase()">Sincronizar no Banco</button>
-                        </div>
-                    </section>
-                    <section class="kanban-history-card" aria-label="Histórico de datas de corte">
-                        <h2><i class="fas fa-clock-rotate-left me-1"></i>Histórico de Corte</h2>
-                        <label for="input-historico-data">Mês do corte</label>
-                        <div class="historico-date-wrap">
-                            <input type="month" id="input-historico-data" class="form-control form-control-sm" aria-label="Selecionar o mês do corte para exportar o histórico">
-                        </div>
-                        <button class="btn btn-dark btn-sm fw-bold" type="button" onclick="exportarHistoricoCortes()">
-                            <i class="fas fa-file-download me-1"></i>Exportar Datas de Corte
-                        </button>
-                    </section>
-                </div>
-
-                <div class="kanban-toolbar" aria-label="Filtros do quadro">
-                    <label class="kanban-search">
-                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="filtroConvenio" placeholder="Buscar convênio" oninput="aplicarFiltrosTopo()" aria-label="Buscar convênio">
-                    </label>
-                    <label class="kanban-month-filter">
-                        <i class="far fa-calendar" aria-hidden="true"></i>
-                        <select id="select-periodo" class="form-select form-select-sm" onchange="aplicarFiltrosTopo()">
-                            <option value="Todos">Todas as competências</option>
-                        </select>
-                    </label>
-                    <button id="btnRecarregarDados" class="btn btn-light kanban-refresh" type="button" onclick="recarregarDados()" aria-label="Atualizar dados" title="Atualizar dados">
-                        <i class="fas fa-rotate"></i>
+        <!-- Sidebar e tabela -->
+        <div class="row text-start">
+            <div class="col-lg-3">
+                <!-- Importação e sincronização dos dados -->
+                <div class="card p-3 mb-4 shadow-sm">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fas fa-file-excel me-2"></i>Nova Importação</h6>
+                    <input type="file" id="inputExcel" class="form-control form-control-sm mb-3" accept=".xlsx, .xls">
+                    <button class="btn btn-primary btn-sm w-100 fw-bold mb-2" onclick="processarExcel()">Visualizar e Adicionar</button>
+                    <button id="btnRecarregarDados" class="btn btn-outline-secondary btn-sm w-100 fw-bold mb-2" onclick="recarregarDados()">
+                        <i class="fas fa-rotate me-2"></i>Recarregar Dados
                     </button>
+                    <button class="btn btn-success w-100 shadow fw-bold" id="btnSalvar" style="display:none;" onclick="enviarParaSupabase()">Sincronizar no Banco</button>
                 </div>
-            </div>
 
-            <div class="kanban-overview">
-                <div class="kanban-progress" role="img" aria-label="Distribuição de lançamentos pendentes e concluídos">
-                    <span id="barraPendentes" class="kanban-progress-pending"></span>
-                    <span id="barraConcluidos" class="kanban-progress-completed"></span>
-                </div>
-                <span class="kanban-total"><strong id="totalTopo">0</strong> convênios</span>
-            </div>
-
-            <div class="kanban-highlights">
-                <span>Destacar:</span>
-                <button id="btnSemResponsavel" class="kanban-highlight-button" type="button" onclick="alternarFiltroSemResponsavel()">
-                    <span class="kanban-highlight-dot"></span>
-                    Sem responsável <strong id="semResponsavelTopo">0</strong>
-                </button>
-            </div>
-        </header>
-
-        <div class="card kanban-board-shell shadow-sm">
-            <div id="tabelaContainer"></div>
-        </div>
-
-        <!-- Filtros internos usados pelo DataTable -->
-        <div class="row text-start status-cards-tools">
-            <details class="col-12 test-controls" open>
-                <summary>Filtros internos</summary>
-                <div class="test-controls-grid">
+                <!-- Filtros da interface por competência, responsável e status -->
                 <div class="filter-section shadow-sm">
-                    <div class="filter-title"><span>Filtros</span></div>
+                    <div class="filter-title"><span>Filtros</span><span class="select-all-link" onclick="limparFiltros()">Limpar</span></div>
+                    <label class="small fw-bold text-muted mb-1">Competência</label>
+                    <select id="select-periodo" class="form-select form-select-sm mb-3" onchange="table.draw()"><option value="Todos">Todas</option></select>
                     <label class="small fw-bold text-muted mb-1">Responsável</label>
                     <select id="select-responsaveis" class="form-select form-select-sm mb-3" onchange="table.draw()"><option value="Todos">Todos</option></select>
                     <hr>
@@ -147,9 +98,44 @@
                     </div>
                 </div>
 
-            </div>
-            </details>
+                <!-- Histórico de datas de corte e exportação por mês -->
+                <div class="card p-3 mb-4 shadow-sm border-dark">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="fas fa-history-archive me-2"></i>Histórico Datas de Corte</h6>
 
+                    <label class="small fw-bold text-muted mb-1">Selecionar mês do corte</label>
+                    <div class="historico-date-wrap mb-3">
+                        <input type="month" id="input-historico-data" class="form-control form-control-sm" aria-label="Selecionar o mês do corte para exportar o histórico">
+                    </div>
+
+                    <button class="btn btn-dark btn-sm w-100 fw-bold" onclick="exportarHistoricoCortes()">
+                        <i class="fas fa-file-download me-2"></i>Exportar Datas de Corte
+                    </button>
+                </div>
+
+                <!-- Exportação do relatório em Excel, com filtro por status -->
+                <div class="card p-3 mb-4 shadow-sm border-success">
+                    <h6 class="fw-bold mb-3 text-success"><i class="fas fa-file-export me-2"></i>Exportar Relatório</h6>
+                    <select id="tipoExportacao" class="form-select form-select-sm mb-3">
+                        <option value="Todos">Todos os registros</option>
+                        <option value="Pendente">Apenas Pendentes</option>
+                        <option value="Concluído">Apenas Concluídos</option>
+                    </select>
+                    <button class="btn btn-success btn-sm w-100 fw-bold" onclick="exportarParaExcel()">
+                        <i class="fas fa-download me-2"></i>Baixar Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabela e ações em massa -->
+            <div class="col-lg-9">
+                <div id="bulkActions" class="selected-actions bg-white p-3 rounded-3 shadow-sm border d-flex justify-content-between align-items-center">
+                    <span><strong id="selectedCount">0</strong> itens selecionados</span>
+                    <button class="btn btn-primary fw-bold" onclick="concluirSelecionados()">Concluir Selecionados</button>
+                </div>
+                <div class="card p-4 shadow-sm">
+                    <div id="tabelaContainer"></div>
+                </div>
+            </div>
         </div>
     </div>
 
