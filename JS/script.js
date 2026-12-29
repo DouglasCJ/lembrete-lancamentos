@@ -9,7 +9,6 @@ const supabaseClient = supabase.createClient(_URL, _KEY);
 
 let table;
 let dadosAcumulados = [];
-let kanbanFiltrarSemResponsavel = false;
 
 function atualizarDataAtual() {
     const elementoData = document.getElementById('dataAtual');
@@ -17,7 +16,6 @@ function atualizarDataAtual() {
     if (elementoData) {
         elementoData.textContent = new Date().toLocaleDateString('pt-BR');
     }
-
 }
 
 function mostrarMensagem(titulo, texto, tipo = 'info') {
@@ -53,6 +51,42 @@ async function recarregarDados() {
 }
 
 // -----------------------------------------------------------------------------
+// MODO DARK
+// -----------------------------------------------------------------------------
+function atualizarIconeTema(tema) {
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+
+    const icone = btn.querySelector('i');
+    const isDark = tema === 'dark';
+
+    btn.classList.toggle('active', isDark);
+    btn.setAttribute('title', isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+    btn.setAttribute('aria-label', isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+
+    if (icone) {
+        icone.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    }
+}
+
+function inicializarTema() {
+    const temaAtual = document.documentElement.getAttribute('data-bs-theme') || 'light';
+    atualizarIconeTema(temaAtual);
+
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+        const atual = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        const proximo = atual === 'dark' ? 'light' : 'dark';
+
+        document.documentElement.setAttribute('data-bs-theme', proximo);
+        localStorage.setItem('temaLembrete', proximo);
+        atualizarIconeTema(proximo);
+    });
+}
+
+// -----------------------------------------------------------------------------
 // FUNÇÕES DE NORMALIZAÇÃO E CONVERSÃO
 // -----------------------------------------------------------------------------
 // Essas funções deixam os dados no mesmo formato para evitar erros.
@@ -70,8 +104,6 @@ function normalizarNome(nome) {
 }
 
 // Converte datas de formatos diferentes para um objeto Date válido.
-
-
 function converterDataBR(valor) {
     if (!valor) return new Date();
 
@@ -89,7 +121,6 @@ function converterDataBR(valor) {
 }
 
 // Garante que a data fique em texto no mesmo padrão antes de comparar.
-// Isso evita erro ao comparar datas vindas do banco com datas da tela.
 function normalizarDataParaTexto(valor) {
     if (!valor) return '';
 
@@ -107,7 +138,6 @@ function normalizarDataParaTexto(valor) {
 }
 
 // Calcula a competência usada no sistema para cada convênio e data de corte.
-
 function calcularCompetenciaAKRK(nomeConvenio, dataRaw) {
     const dataObj = converterDataBR(dataRaw);
     let mes = dataObj.getMonth() + 1;
@@ -133,7 +163,7 @@ function calcularCompetenciaAKRK(nomeConvenio, dataRaw) {
 // -----------------------------------------------------------------------------
 // HISTÓRICO DE DATAS DE CORTE
 // -----------------------------------------------------------------------------
-// Este bloco busca os meses já salvos no histórico para preencher o campo
+// Este bloco busca os meses já salvos no histórico para preencher o campo.
 
 async function carregarCompetenciasHistorico() {
     try {
@@ -169,7 +199,6 @@ async function carregarCompetenciasHistorico() {
 }
 
 // Exporta somente os registros do mês escolhido no campo de filtro.
-
 async function exportarHistoricoCortes() {
     const inputData = document.getElementById('input-historico-data');
     const mesSelecionado = inputData ? inputData.value : '';
@@ -483,11 +512,6 @@ function atualizarEstadoTabela() {
         estadoAtual.remove();
     }
 
-    if (document.body.classList.contains('status-cards-test')) {
-        renderizarQuadroKanban();
-        atualizarResumoTopo(table.rows({ filter: 'applied' }).data().toArray());
-    }
-
     const totalFiltrado = table.rows({ filter: 'applied' }).count();
     if (totalFiltrado === 0) {
         const aviso = document.createElement('div');
@@ -496,9 +520,8 @@ function atualizarEstadoTabela() {
 
         const filtrosAtivos = $('#select-periodo').val() !== 'Todos'
             || $('#select-responsaveis').val() !== 'Todos'
-            || $('.filter-check:checked').length < 2
-            || (document.body.classList.contains('status-cards-test')
-                && (Boolean($('#filtroConvenio').val()) || kanbanFiltrarSemResponsavel));
+            || $('.filter-check:checked').length < 2;
+
         const mensagem = filtrosAtivos
             ? '<i class="fas fa-filter me-2"></i> Nenhum lançamento encontrado para os filtros atuais.'
             : '<i class="fas fa-database me-2"></i> Ainda não há lançamentos na base. Importe uma planilha ou recarregue os dados.';
@@ -521,70 +544,11 @@ function ordenarDadosTabela(dados) {
     });
 }
 
-function escaparHtml(valor) {
-    return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    })[caractere]);
-}
-
-function renderizarQuadroKanban() {
-    const quadro = document.getElementById('kanbanBoard');
-    if (!quadro || !table) return;
-
-    const dados = table.rows({ filter: 'applied' }).data().toArray();
-    const pendentes = dados.filter(item => item.status === 'Pendente');
-    const concluidos = dados.filter(item => item.status === 'Concluído');
-    const colunas = [
-        { titulo: 'Total de convênios', classe: 'total', registros: dados },
-        { titulo: 'Pendentes', classe: 'pending', registros: pendentes },
-        { titulo: 'Concluídos', classe: 'completed', registros: concluidos }
-    ];
-
-    quadro.innerHTML = colunas.map(coluna => {
-        const cards = coluna.registros.length
-            ? coluna.registros.map(item => {
-                const dataCorte = item.data_corte
-                    ? new Date(`${item.data_corte}T12:00:00`).toLocaleDateString('pt-BR')
-                    : '';
-                const isPendente = item.status === 'Pendente';
-                const podeConcluir = coluna.classe === 'pending' && isPendente;
-                const status = isPendente
-                    ? '<span class="kanban-status-pending">Pendente</span>'
-                    : '<span class="kanban-status-completed">Concluído</span>';
-                const acao = podeConcluir
-                    ? `<button class="btn btn-outline-secondary btn-sm kanban-complete" data-id="${escaparHtml(item.id)}">Concluir</button>`
-                    : status;
-
-                return `
-                    <article class="kanban-card">
-                        <div class="kanban-card-heading">
-                            <strong>${escaparHtml(item.convenio)}</strong>
-                        </div>
-                        <div class="kanban-card-detail">
-                            <span class="badge bg-light text-dark border">${escaparHtml(item.competencia)}</span>
-                            ${item.responsavel ? `<span>${escaparHtml(item.responsavel)}</span>` : ''}
-                        </div>
-                        <div class="kanban-card-footer">
-                            ${dataCorte ? `<small><i class="far fa-clock me-1"></i>${escaparHtml(dataCorte)}</small>` : '<span></span>'}
-                            ${acao}
-                        </div>
-                    </article>`;
-            }).join('')
-            : '<div class="kanban-lane-empty">Nenhum lançamento nesta coluna.</div>';
-
-        return `
-            <section class="kanban-lane kanban-lane-${coluna.classe}" aria-label="${coluna.titulo}">
-                <header class="kanban-lane-header">
-                    <strong>${coluna.titulo}</strong>
-                    <span class="kanban-lane-count">${coluna.registros.length}</span>
-                </header>
-                <div class="kanban-lane-content">${cards}</div>
-            </section>`;
-    }).join('');
+function formatarDataCorteTabela(valor) {
+    if (!valor) return '<span class="small text-muted fst-italic">Corte não atualizado</span>';
+    const d = new Date(valor + 'T12:00:00');
+    if (isNaN(d.getTime())) return '<span class="small text-muted fst-italic">Corte não atualizado</span>';
+    return `<span class="small">${d.toLocaleDateString('pt-BR')}</span>`;
 }
 
 function exibirTabela(dados) {
@@ -596,24 +560,20 @@ function exibirTabela(dados) {
         return;
     }
 
-    const kanbanTeste = document.body.classList.contains('status-cards-test');
     document.getElementById('tabelaContainer').innerHTML = `
-        ${kanbanTeste ? '<div id="kanbanBoard" class="kanban-board" aria-live="polite"></div>' : ''}
-        <div class="${kanbanTeste ? 'kanban-data-source' : ''}">
-            <table id="tabelaLancamentos" class="table table-hover w-100 align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width: 40px;"><input type="checkbox" id="selectAllRows"></th>
-                        <th>Convênio</th>
-                        <th>Competência</th>
-                        <th>Responsável</th>
-                        <th>Corte</th>
-                        <th class="text-center">Ação</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
+        <table id="tabelaLancamentos" class="table table-hover w-100 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 40px;"><input type="checkbox" id="selectAllRows"></th>
+                    <th>Convênio</th>
+                    <th>Competência</th>
+                    <th>Responsável</th>
+                    <th>Corte</th>
+                    <th class="text-center">Ação</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     `;
 
     table = $('#tabelaLancamentos').DataTable({
@@ -630,7 +590,7 @@ function exibirTabela(dados) {
             { data: 'convenio', render: d => `<small class="fw-bold">${d}</small>` },
             { data: 'competencia', render: d => `<span class="badge bg-light text-dark border">${d}</span>` },
             { data: 'responsavel', render: d => `<span class="small text-muted">${d || ''}</span>` },
-            { data: 'data_corte', render: d => `<span class="small">${new Date(d + 'T12:00:00').toLocaleDateString('pt-BR')}</span>` },
+            { data: 'data_corte', render: d => formatarDataCorteTabela(d) },
             {
                 data: 'status',
                 className: 'text-center',
@@ -640,20 +600,14 @@ function exibirTabela(dados) {
         ]
     });
 
-    if (kanbanTeste) {
-        $('#kanbanBoard').on('click', '.kanban-complete', function () {
-            toggleStatus($(this).data('id'));
-        });
-    } else {
-        $('#selectAllRows').on('click', function () {
-            $('.select-item').prop('checked', this.checked);
-            updateBulkUI();
-        });
+    $('#selectAllRows').on('click', function () {
+        $('.select-item').prop('checked', this.checked);
+        updateBulkUI();
+    });
 
-        $('#tabelaLancamentos tbody').on('change', '.select-item', function () {
-            updateBulkUI();
-        });
-    }
+    $('#tabelaLancamentos tbody').on('change', '.select-item', function () {
+        updateBulkUI();
+    });
 
     table.on('draw', function () {
         atualizarEstadoTabela();
@@ -664,23 +618,18 @@ function exibirTabela(dados) {
 }
 
 // Aplica os filtros sem recarregar a página.
-
 function configurarFiltros() {
     $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
         const responsavelSelecionado = $('#select-responsaveis').val();
         const competenciaSelecionada = $('#select-periodo').val();
         const statusSelecionados = $('.filter-check:checked').map(function () { return $(this).val(); }).get();
         const row = table.row(dataIndex).data();
-        const kanbanTeste = document.body.classList.contains('status-cards-test');
-        const buscaConvenio = kanbanTeste ? String($('#filtroConvenio').val() || '').trim().toLocaleLowerCase() : '';
 
         const matchResponsavel = (responsavelSelecionado === 'Todos' || row.responsavel === responsavelSelecionado);
         const matchCompetencia = (competenciaSelecionada === 'Todos' || row.competencia === competenciaSelecionada);
         const matchStatus = statusSelecionados.includes(row.status);
-        const matchBusca = !buscaConvenio || String(row.convenio || '').toLocaleLowerCase().includes(buscaConvenio);
-        const matchSemResponsavel = !kanbanTeste || !kanbanFiltrarSemResponsavel || !String(row.responsavel || '').trim();
 
-        return matchResponsavel && matchCompetencia && matchStatus && matchBusca && matchSemResponsavel;
+        return matchResponsavel && matchCompetencia && matchStatus;
     });
 }
 
@@ -688,51 +637,12 @@ function limparFiltros() {
     $('#select-responsaveis').val('Todos');
     $('#select-periodo').val('Todos');
     $('.filter-check').prop('checked', true);
-    $('#filtroConvenio').val('');
-    kanbanFiltrarSemResponsavel = false;
-    $('#btnSemResponsavel').removeClass('is-active');
-    atualizarCompetenciaTopo();
     table.draw();
     atualizarEstadoTabela();
 }
 
 // Preenche os campos de filtro com os valores já existentes.
-
-function formatarRotuloCompetencia(competencia) {
-    const partes = /^(\d{1,2})\/(\d{4})$/.exec(competencia || '');
-    if (!partes) return competencia;
-
-    const mes = Number(partes[1]);
-    if (mes < 1 || mes > 12) return competencia;
-
-    return new Date(Number(partes[2]), mes - 1, 1)
-        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-}
-
-function atualizarCompetenciaTopo() {
-    const rotulo = document.getElementById('competenciaTopo');
-    const selectCompetencias = document.getElementById('select-periodo');
-    if (!rotulo || !selectCompetencias) return;
-
-    const competencia = selectCompetencias.value;
-    rotulo.textContent = competencia === 'Todos'
-        ? 'todas as competências'
-        : formatarRotuloCompetencia(competencia);
-}
-
-function aplicarFiltrosTopo() {
-    atualizarCompetenciaTopo();
-    if (table) table.draw();
-}
-
-function alternarFiltroSemResponsavel() {
-    kanbanFiltrarSemResponsavel = !kanbanFiltrarSemResponsavel;
-    $('#btnSemResponsavel').toggleClass('is-active', kanbanFiltrarSemResponsavel);
-    if (table) table.draw();
-}
-
 function gerarSelectFiltros(dados) {
-    const kanbanTeste = document.body.classList.contains('status-cards-test');
     const responsaveis = [...new Set(dados.map(item => item.responsavel))].filter(Boolean).sort();
     const selectResponsaveis = document.getElementById('select-responsaveis');
     selectResponsaveis.innerHTML = '<option value="Todos">Todos</option>' + responsaveis
@@ -741,24 +651,15 @@ function gerarSelectFiltros(dados) {
 
     const competencias = [...new Set(dados.map(item => item.competencia))].filter(Boolean).sort((a, b) => b.localeCompare(a));
     const selectCompetencias = document.getElementById('select-periodo');
-    const rotuloTodas = kanbanTeste ? 'Todas as competências' : 'Todas';
-    selectCompetencias.innerHTML = `<option value="Todos">${rotuloTodas}</option>` + competencias
-        .map(c => `<option value="${c}">${kanbanTeste ? formatarRotuloCompetencia(c) : c}</option>`)
+    selectCompetencias.innerHTML = '<option value="Todos">Todas</option>' + competencias
+        .map(c => `<option value="${c}">${c}</option>`)
         .join('');
-
-    if (kanbanTeste) {
-        selectCompetencias.value = 'Todos';
-        atualizarCompetenciaTopo();
-        if (table) table.draw();
-    }
 }
-
 
 // -----------------------------------------------------------------------------
 // AÇÕES DE STATUS
 // -----------------------------------------------------------------------------
 // Aqui o botão da linha altera o status de cada item.
-
 async function toggleStatus(id) {
     const item = dadosAcumulados.find(d => String(d.id) === String(id));
     if (!item || item.status === 'Concluído') return mostrarMensagem('Ação Bloqueada', 'Item finalizado.', 'error');
@@ -789,7 +690,6 @@ async function toggleStatus(id) {
 }
 
 // Atualiza vários itens selecionados de uma vez.
-
 async function concluirSelecionados() {
     const ids = $('.select-item:checked').map(function () {
         return $(this).data('id');
@@ -914,7 +814,8 @@ function exportarParaExcel() {
 
     const formatarData = (valor) => {
         if (!valor) return '';
-        return new Date(valor + 'T12:00:00').toLocaleDateString('pt-BR');
+        const d = new Date(valor + 'T12:00:00');
+        return isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR');
     };
 
     const dadosExcel = dadosFiltrados.map(d => ({
@@ -938,9 +839,7 @@ function exportarParaExcel() {
     }
 }
 
-
 // Atualiza os cards do topo da página com os totais atuais.
-
 function atualizarCards() {
     const pendentes = dadosAcumulados.filter(d => d.status === 'Pendente').length;
     const concluidos = dadosAcumulados.filter(d => d.status === 'Concluído').length;
@@ -948,30 +847,9 @@ function atualizarCards() {
     document.getElementById('countTotal').innerText = dadosAcumulados.length;
     document.getElementById('countPendente').innerText = pendentes;
     document.getElementById('countConcluido').innerText = concluidos;
-
-    if (!document.body.classList.contains('status-cards-test')) return;
-
-    const registrosVisiveis = table
-        ? table.rows({ filter: 'applied' }).data().toArray()
-        : dadosAcumulados;
-    atualizarResumoTopo(registrosVisiveis);
-}
-
-function atualizarResumoTopo(registros) {
-    const total = registros.length;
-    const pendentes = registros.filter(d => d.status === 'Pendente').length;
-    const concluidos = registros.filter(d => d.status === 'Concluído').length;
-    document.getElementById('totalTopo').innerText = total;
-    document.getElementById('semResponsavelTopo').innerText = registros
-        .filter(d => !String(d.responsavel || '').trim()).length;
-    const barraPendentes = document.getElementById('barraPendentes');
-    const barraConcluidos = document.getElementById('barraConcluidos');
-    barraPendentes.style.width = total ? `${(pendentes / total) * 100}%` : '0%';
-    barraConcluidos.style.width = total ? `${(concluidos / total) * 100}%` : '0%';
 }
 
 // Controla a barra de ações em massa quando algum item for marcado.
-
 function updateBulkUI() {
     const count = $('.select-item:checked').length;
     if (count > 0) {
@@ -983,7 +861,6 @@ function updateBulkUI() {
     }
 }
 
-
-
+inicializarTema();
 atualizarDataAtual();
 carregarDadosBanco();

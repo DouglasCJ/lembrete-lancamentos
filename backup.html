@@ -12,16 +12,31 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="CSS/Styles.css">
+
+    <!-- Aplica o tema salvo antes de renderizar a página para evitar piscada branca -->
+    <script>
+        (function () {
+            const temaSalvo = localStorage.getItem('temaLembrete');
+            const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const temaInicial = temaSalvo || (prefereEscuro ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', temaInicial);
+        })();
+    </script>
 </head>
 <body>
 
-    <!-- Navbar --> 
+    <!-- Navbar -->
     <nav class="navbar navbar-dark mb-4 shadow-sm">
         <div class="container-fluid px-4 d-flex justify-content-between align-items-center gap-3">
             <span class="navbar-brand fw-bold m-0"><i class="fas fa-rocket me-2"></i> Lembrete de Lançamento</span>
-            <div class="text-white text-end px-2 py-1 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08);">
-                <small class="d-block opacity-75">Data de Hoje</small>
-                <strong id="dataAtual">--/--/----</strong>
+            <div class="d-flex align-items-center gap-3">
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Alternar modo escuro" title="Alternar tema">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="text-white text-end px-2 py-1 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08);">
+                    <small class="d-block opacity-75">Data de Hoje</small>
+                    <strong id="dataAtual">--/--/----</strong>
+                </div>
             </div>
         </div>
     </nav>

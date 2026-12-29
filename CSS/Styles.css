@@ -42,6 +42,8 @@ body {
     justify-content: center;
     padding: 0;
     box-shadow: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .theme-toggle:hover,
@@ -162,7 +164,6 @@ body {
    Mensagens e estados vazios
    Exibe feedback visual quando não há registros para mostrar
    =================================================== */
-
 #tabelaLancamentos thead {
     position: sticky;
     top: 0;
@@ -458,4 +459,266 @@ body {
     .btn-status {
         min-width: 100%;
     }
+}
+
+/* ===================================================
+   MODO DARK (data-bs-theme="dark")
+   Paleta escura harmonizada com o azul da navbar
+   =================================================== */
+
+    /* Corrige o cabeçalho clonado pelo DataTables (scrollY) no Modo Dark */
+html[data-bs-theme="dark"] #tabelaContainer .dataTables_scrollHead,
+html[data-bs-theme="dark"] #tabelaContainer .dataTables_scrollHeadInner,
+html[data-bs-theme="dark"] #tabelaContainer table thead,
+html[data-bs-theme="dark"] #tabelaContainer table thead.table-light,
+html[data-bs-theme="dark"] #tabelaContainer table thead.table-light th {
+    background-color: #162338 !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+    --bs-table-bg: #162338;
+    --bs-table-color: #cbd5e1;
+    --bs-table-border-color: #334155;
+}
+
+
+
+   html[data-bs-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-bs-theme="dark"] body {
+    background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    color: #e2e8f0;
+}
+
+/* Navbar */
+html[data-bs-theme="dark"] .navbar {
+    background: linear-gradient(135deg, #091526 0%, #0f233d 45%, #163254 100%);
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-bs-theme="dark"] .navbar::after {
+    background: linear-gradient(90deg, rgba(96, 165, 250, 0.85), rgba(56, 189, 248, 0.55));
+}
+
+html[data-bs-theme="dark"] .theme-toggle {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #fde047;
+}
+
+/* Cards e painéis */
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .filter-section {
+    background: #162033;
+    border-color: #26354d;
+    color: #e2e8f0;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+}
+
+html[data-bs-theme="dark"] .card:hover {
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.38);
+}
+
+/* Cards de resumo no topo */
+html[data-bs-theme="dark"] .card-resumo {
+    background: #162033;
+    border-color: #26354d;
+    border-left: 5px solid var(--resumo-accent);
+    color: #f1f5f9;
+}
+
+html[data-bs-theme="dark"] .card-resumo-total {
+    --resumo-accent: #60a5fa;
+}
+
+html[data-bs-theme="dark"] .card-resumo-pendente {
+    --resumo-accent: #fbbf24;
+}
+
+html[data-bs-theme="dark"] .card-resumo-concluido {
+    --resumo-accent: #34d399;
+}
+
+/* Textos e links */
+html[data-bs-theme="dark"] .filter-title {
+    color: #94a3b8;
+}
+
+html[data-bs-theme="dark"] .select-all-link {
+    color: #60a5fa;
+}
+
+html[data-bs-theme="dark"] .text-muted {
+    color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .text-primary {
+    color: #60a5fa !important;
+}
+
+html[data-bs-theme="dark"] .text-success {
+    color: #34d399 !important;
+}
+
+/* Card de Histórico e botões escuros */
+html[data-bs-theme="dark"] .card.border-dark {
+    border-color: #475569 !important;
+}
+
+html[data-bs-theme="dark"] .card.border-success {
+    border-color: #1f6f54 !important;
+}
+
+html[data-bs-theme="dark"] .card .text-dark {
+    color: #e2e8f0 !important;
+}
+
+html[data-bs-theme="dark"] .btn-dark {
+    background-color: #334155;
+    border-color: #475569;
+    color: #f8fafc;
+}
+
+html[data-bs-theme="dark"] .btn-dark:hover {
+    background-color: #475569;
+    border-color: #64748b;
+}
+
+html[data-bs-theme="dark"] .btn-outline-secondary {
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+html[data-bs-theme="dark"] .btn-outline-secondary:hover {
+    background-color: #334155;
+    border-color: #64748b;
+    color: #ffffff;
+}
+
+/* Inputs, selects e campo de mês */
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select,
+html[data-bs-theme="dark"] .historico-date-wrap input[type="month"] {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] .form-control::placeholder {
+    color: #64748b;
+}
+
+html[data-bs-theme="dark"] .form-control:focus,
+html[data-bs-theme="dark"] .form-select:focus,
+html[data-bs-theme="dark"] .historico-date-wrap input[type="month"]:focus {
+    background-color: #0f172a;
+    border-color: #60a5fa;
+    color: #f8fafc;
+    box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.2);
+}
+
+/* Tabela e DataTables */
+html[data-bs-theme="dark"] #tabelaContainer {
+    background: #111b2d;
+    border-color: #26354d;
+}
+
+html[data-bs-theme="dark"] #tabelaLancamentos thead,
+html[data-bs-theme="dark"] #tabelaLancamentos thead.table-light,
+html[data-bs-theme="dark"] #tabelaLancamentos thead.table-light th {
+    background-color: #162338 !important;
+    color: #cbd5e1 !important;
+    border-bottom-color: #334155 !important;
+}
+
+html[data-bs-theme="dark"] #tabelaLancamentos td {
+    background-color: transparent;
+    border-color: #23324a;
+    color: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] #tabelaLancamentos tbody tr:hover td {
+    background-color: rgba(96, 165, 250, 0.08);
+}
+
+/* Badge da competência na tabela */
+html[data-bs-theme="dark"] #tabelaLancamentos .badge.bg-light {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+html[data-bs-theme="dark"] .dataTables_wrapper .dataTables_length,
+html[data-bs-theme="dark"] .dataTables_wrapper .dataTables_filter,
+html[data-bs-theme="dark"] .dataTables_wrapper .dataTables_info,
+html[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate {
+    color: #cbd5e1;
+}
+
+html[data-bs-theme="dark"] .page-link {
+    background-color: #162033;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+html[data-bs-theme="dark"] .page-item.active .page-link {
+    background-color: #3b82f6;
+    border-color: #3b82f6;
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .page-item.disabled .page-link {
+    background-color: #0f172a;
+    border-color: #26354d;
+    color: #475569;
+}
+
+/* Barra de ações em massa (sobrescreve bg-white do HTML) */
+html[data-bs-theme="dark"] .selected-actions {
+    background: linear-gradient(180deg, #17253d 0%, #1c2d4a 100%) !important;
+    border-color: #334e75 !important;
+    color: #f1f5f9;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Estado vazio */
+html[data-bs-theme="dark"] .empty-state {
+    background: #131f33;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+/* Modais do SweetAlert2 (padrão e preview de importação) */
+html[data-bs-theme="dark"] .swal2-popup,
+html[data-bs-theme="dark"] .import-preview-modal {
+    background: linear-gradient(180deg, #162033 0%, #111927 100%) !important;
+    border: 1px solid #2b3b55 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-bs-theme="dark"] .swal2-title,
+html[data-bs-theme="dark"] .import-preview-title {
+    color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .swal2-html-container,
+html[data-bs-theme="dark"] .import-preview-content {
+    color: #cbd5e1 !important;
+}
+
+html[data-bs-theme="dark"] .import-preview-content .text-muted {
+    color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .import-preview-cancel {
+    background: linear-gradient(135deg, #243247 0%, #1e293b 100%) !important;
+    color: #e2e8f0 !important;
+    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-bs-theme="dark"] .import-preview-cancel:hover {
+    background: linear-gradient(135deg, #2e3f58 0%, #26354d 100%) !important;
 }
